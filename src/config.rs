@@ -1253,16 +1253,36 @@ impl Config {
         };
         match k {
             "custom-rendezvous-server" => {
-                RENDEZVOUS_SERVERS.first().unwrap_or(&"").to_string()
+                let v = get_stored();
+                if !v.is_empty() {
+                    v
+                } else {
+                    RENDEZVOUS_SERVERS.first().unwrap_or(&"").to_string()
+                }
             }
             "relay-server" => {
-                RENDEZVOUS_SERVERS.first().unwrap_or(&"").to_string()
+                let v = get_stored();
+                if !v.is_empty() {
+                    v
+                } else {
+                    RENDEZVOUS_SERVERS.first().unwrap_or(&"").to_string()
+                }
             }
             "api-server" => {
-                "https://soporteremoto-diputacion-cau-pre.dacoruna.gal".to_string()
+                let v = get_stored();
+                if !v.is_empty() {
+                    v
+                } else {
+                    "https://soporteremoto-diputacion-cau-pre.dacoruna.gal".to_string()
+                }
             }
             "key" => {
-                RS_PUB_KEY.to_string()
+                let v = get_stored();
+                if !v.is_empty() {
+                    v
+                } else {
+                    RS_PUB_KEY.to_string()
+                }
             }
             _ => get_stored(),
         }

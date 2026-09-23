@@ -273,8 +273,6 @@ pub async fn rebind_udp_for(
 
 #[cfg(test)]
 mod tests {
-    use std::net::ToSocketAddrs;
-
     use super::*;
 
     #[test]

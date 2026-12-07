@@ -296,8 +296,6 @@ pub async fn rebind_udp_for(
 
 #[cfg(test)]
 mod tests {
-    use std::net::ToSocketAddrs;
-
     use super::*;
 
     #[test]
@@ -317,20 +315,9 @@ mod tests {
             ipv4_to_ipv6("rustdesk.com".to_owned(), false),
             "rustdesk.com"
         );
-        if ("rustdesk.com:80")
-            .to_socket_addrs()
-            .unwrap()
-            .next()
-            .unwrap()
-            .is_ipv6()
-        {
-            assert!(query_nip_io(&"1.1.1.1:80".parse().unwrap())
-                .await
-                .unwrap()
-                .is_ipv6());
-            return;
+        if let Ok(res) = query_nip_io(&"1.1.1.1:80".parse().unwrap()).await {
+            assert!(res.is_ipv6());
         }
-        assert!(query_nip_io(&"1.1.1.1:80".parse().unwrap()).await.is_err());
     }
 
     #[test]

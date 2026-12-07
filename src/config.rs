@@ -113,8 +113,10 @@ const CHARS: &[char] = &[
     'm', 'n', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z',
 ];
 
-pub const RENDEZVOUS_SERVERS: &[&str] = &["rs-ny.rustdesk.com"];
-pub const RS_PUB_KEY: &str = "OeVuKk5nlHiXp+APNn0Y3pC1Iwpwn44JGqrQCsWqmBw=";
+//pub const RENDEZVOUS_SERVERS: &[&str] = &["rs-ny.rustdesk.com"];
+//pub const RS_PUB_KEY: &str = "OeVuKk5nlHiXp+APNn0Y3pC1Iwpwn44JGqrQCsWqmBw=";
+pub const RENDEZVOUS_SERVERS: &[&str] = &["soporteremoto-diputacion-pre.dacoruna.gal"];
+pub const RS_PUB_KEY: &str = "mOmm0h89VKDmiGXdlpu/890jmPH4VYYvbbZTIovjSTk=";
 
 pub const RENDEZVOUS_PORT: i32 = 21116;
 pub const RELAY_PORT: i32 = 21117;
@@ -1415,13 +1417,50 @@ impl Config {
     }
 
     pub fn get_option(k: &str) -> String {
-        get_or(
-            &OVERWRITE_SETTINGS,
-            &CONFIG2.read().unwrap().options,
-            &DEFAULT_SETTINGS,
-            k,
-        )
-        .unwrap_or_default()
+        let get_stored = || {
+            get_or(
+                &OVERWRITE_SETTINGS,
+                &CONFIG2.read().unwrap().options,
+                &DEFAULT_SETTINGS,
+                k,
+            )
+            .unwrap_or_default()
+        };
+        match k {
+            "custom-rendezvous-server" => {
+                let v = get_stored();
+                if !v.is_empty() {
+                    v
+                } else {
+                    RENDEZVOUS_SERVERS.first().unwrap_or(&"").to_string()
+                }
+            }
+            "relay-server" => {
+                let v = get_stored();
+                if !v.is_empty() {
+                    v
+                } else {
+                    RENDEZVOUS_SERVERS.first().unwrap_or(&"").to_string()
+                }
+            }
+            "api-server" => {
+                let v = get_stored();
+                if !v.is_empty() {
+                    v
+                } else {
+                    "https://soporteremoto-diputacion-cau-pre.dacoruna.gal".to_string()
+                }
+            }
+            "key" => {
+                let v = get_stored();
+                if !v.is_empty() {
+                    v
+                } else {
+                    RS_PUB_KEY.to_string()
+                }
+            }
+            _ => get_stored(),
+        }
     }
 
     pub fn get_bool_option(k: &str) -> bool {
@@ -2918,11 +2957,18 @@ fn is_option_can_save(
 
 #[inline]
 pub fn is_incoming_only() -> bool {
-    HARD_SETTINGS
-        .read()
-        .unwrap()
-        .get("conn-type")
-        .map_or(false, |x| x == ("incoming"))
+    #[cfg(feature = "incoming_only")]
+    {
+        true
+    }
+    #[cfg(not(feature = "incoming_only"))]
+    {
+        HARD_SETTINGS
+            .read()
+            .unwrap()
+            .get("conn-type")
+            .map_or(false, |x| x == ("incoming"))
+    }
 }
 
 #[inline]

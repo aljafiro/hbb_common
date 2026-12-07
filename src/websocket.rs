@@ -512,14 +512,21 @@ pub fn check_ws(endpoint: &str) -> String {
         (true, endpoint_port + 2)
     };
 
+    let mut host = endpoint_host.clone();
+    if host == "soporteremoto-diputacion-pre.dacoruna.gal" {
+        host = "soporteremoto-diputacion-cau-pre.dacoruna.gal".to_string();
+    } else if host == "soporteremoto-diputacion.dacoruna.gal" {
+        host = "soporteremoto-diputacion-cau.dacoruna.gal".to_string();
+    }
+
     let (address, is_domain) = if crate::is_ip_str(endpoint) {
-        (format!("{}:{}", endpoint_host, dst_port), false)
+        (format!("{}:{}", host, dst_port), false)
     } else {
         let domain_path = if relay { "/ws/relay" } else { "/ws/id" };
-        let port = websocket_port(&endpoint_host, &relay_server)
+        let port = websocket_port(&host, &relay_server)
             .map(|port| format!(":{}", port))
             .unwrap_or_default();
-        (format!("{}{}{}", endpoint_host, port, domain_path), true)
+        (format!("{}{}{}", host, port, domain_path), true)
     };
     let protocol = if is_domain {
         let api_server = Config::get_option("api-server");
@@ -636,9 +643,9 @@ mod tests {
         assert_eq!(check_ws("127.0.0.1:21115"), "ws://127.0.0.1:21118");
         assert_eq!(check_ws("127.0.0.1:21116"), "ws://127.0.0.1:21118");
         assert_eq!(check_ws("127.0.0.1:21117"), "ws://127.0.0.1:21119");
-        assert_eq!(check_ws("rustdesk.com:21115"), "ws://rustdesk.com/ws/id");
-        assert_eq!(check_ws("rustdesk.com:21116"), "ws://rustdesk.com/ws/id");
-        assert_eq!(check_ws("rustdesk.com:21117"), "ws://rustdesk.com/ws/relay");
+        assert_eq!(check_ws("rustdesk.com:21115"), "wss://rustdesk.com/ws/id");
+        assert_eq!(check_ws("rustdesk.com:21116"), "wss://rustdesk.com/ws/id");
+        assert_eq!(check_ws("rustdesk.com:21117"), "wss://rustdesk.com/ws/relay");
         // set relay-server without port
         Config::set_option("relay-server".to_string(), "127.0.0.1".to_string());
         Config::set_option(
@@ -786,9 +793,16 @@ mod tests {
         Config::set_option("custom-rendezvous-server".to_string(), "".to_string());
         let fallback = Config::get_rendezvous_server();
         let (fallback_host, _) = split_host_port(&fallback).unwrap();
+        let expected_host = if fallback_host == "soporteremoto-diputacion-pre.dacoruna.gal" {
+            "soporteremoto-diputacion-cau-pre.dacoruna.gal"
+        } else if fallback_host == "soporteremoto-diputacion.dacoruna.gal" {
+            "soporteremoto-diputacion-cau.dacoruna.gal"
+        } else {
+            &fallback_host
+        };
         assert_eq!(
             check_ws(&fallback),
-            format!("wss://{}/ws/id", fallback_host)
+            format!("wss://{}/ws/id", expected_host)
         );
         Config::set_options(options);
     }
